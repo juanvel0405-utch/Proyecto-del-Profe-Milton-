@@ -135,8 +135,25 @@ class _PlayerState extends State<Player> {
         child: SliderDrawer(
           key: sliderDrawerKey,
           appBar: SliderAppBar(
-            appBarHeight: 0,
-            appBarColor: Colors.transparent,
+            config: SliderAppBarConfig(title: Text(""),
+              backgroundColor: const Color(0xff3966da),
+              trailing: IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => BlocProvider.value(
+                            value: bloc,
+                            child: const AudioSettingsSheet(),
+                          ),
+                        );
+                },
+              ),
+
+            ),
+
           ),
           slider: MenuDrawer(
             canciones: canciones,
@@ -146,39 +163,7 @@ class _PlayerState extends State<Player> {
             },
           ),
           child: Scaffold(
-            appBar: AppBar(
-              toolbarHeight: 56,
-              backgroundColor: const Color(0xff3966da),
-              leading: IconButton(
-                icon: const Icon(Icons.menu),
-                onPressed: () {
-                  final drawerState = sliderDrawerKey.currentState;
-                  if (drawerState != null) {
-                    if (drawerState.isDrawerOpen) {
-                      drawerState.closeSlider();
-                    } else {
-                      drawerState.openSlider();
-                    }
-                  }
-                },
-              ),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.settings_outlined),
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => BlocProvider.value(
-                        value: bloc,
-                        child: const AudioSettingsSheet(),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
+
             body: SafeArea(
               child: Column(
                 children: <Widget>[
