@@ -81,7 +81,7 @@ class MenuDrawer extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             const Text(
-                              'Reproductor de Audio',
+                              'Reproductor',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 18,

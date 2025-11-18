@@ -41,9 +41,9 @@ dependencies:
   #dependencia para bloc
   bloc: ^9.1.0
   flutter_bloc: ^9.1.1
-  equatable: ^2.0.0
+  equatable: ^2.0.7
   #menú animado
-  flutter_slider_drawer: ^2.0.1
+  flutter_slider_drawer: ^3.0.2
 
   #Agregado por karlo 11/11/25
   rename_app: ^1.6.5
