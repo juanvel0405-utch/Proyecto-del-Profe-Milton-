@@ -112,7 +112,9 @@ class _PlayerState extends State<Player> {
       child: BlocListener<PlayerBloc, PlayState>(
         listener: (context, state) {
           if (state is PlayingState) {
-            if (state.currentIndex != _lastIndex) {
+            final currentPageIndex = pageController?.page?.round() ?? -1;
+
+            if (state.currentIndex != _lastIndex || currentPageIndex != state.currentIndex) {
               _lastIndex = state.currentIndex;
               
               if (pageController != null && pageController!.hasClients) {
@@ -134,26 +136,30 @@ class _PlayerState extends State<Player> {
         },
         child: SliderDrawer(
           key: sliderDrawerKey,
+          sliderOpenSize: 260,
           appBar: SliderAppBar(
-            config: SliderAppBarConfig(title: Text(""),
+            config: SliderAppBarConfig(
               backgroundColor: const Color(0xff3966da),
+              drawerIconColor: Colors.white,
+              title:const Text('') ,
               trailing: IconButton(
-                icon: const Icon(Icons.menu),
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  color: Colors.white,
+                ),
                 onPressed: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => BlocProvider.value(
-                            value: bloc,
-                            child: const AudioSettingsSheet(),
-                          ),
-                        );
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => BlocProvider.value(
+                      value: bloc,
+                      child: const AudioSettingsSheet(),
+                    ),
+                  );
                 },
               ),
-
             ),
-
           ),
           slider: MenuDrawer(
             canciones: canciones,
@@ -163,7 +169,7 @@ class _PlayerState extends State<Player> {
             },
           ),
           child: Scaffold(
-
+            backgroundColor: const Color(0xff3966da),
             body: SafeArea(
               child: Column(
                 children: <Widget>[
