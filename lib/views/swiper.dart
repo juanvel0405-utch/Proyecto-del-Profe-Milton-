@@ -33,6 +33,7 @@ class Swiper extends StatelessWidget {
               child: PageView.builder(
                 controller: pageController,
                 itemCount: audioList.length,
+                physics: const PageScrollPhysics(),
                 pageSnapping: true,
                 onPageChanged: (indice) {
                   final actual = bloc.state;
