@@ -25,6 +25,24 @@ class Swiper extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<PlayerBloc, PlayState>(
       builder: (context, state) {
+        if (audioList.isEmpty) {
+          if (state is LoadingState) {
+            return SizedBox(
+              height: MediaQuery.of(context).size.height * .50,
+              child: Center(child: CircularProgressIndicator(color: Colors.white)),
+            );
+          }
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * .50,
+            child: Center(child: CircularProgressIndicator(color: Colors.white)),
+          );
+        }
+
+        int displayIndex = 0;
+        if (state is PlayingState) {
+          displayIndex = state.currentIndex;
+        }
+
         return Column(
           children: <Widget>[
             SizedBox(
@@ -70,12 +88,7 @@ class Swiper extends StatelessWidget {
               ),
             ),
             SizedBox(height: 30),
-            if (state is PlayingState)
-              _buildSongInfo(audioList[(state as PlayingState).currentIndex])
-            else if (state is LoadingState)
-              _buildSongInfo(audioList[0])
-            else
-              _buildSongInfo(audioList[0]),
+            _buildSongInfo(audioList[displayIndex]),
             SizedBox(height: 30),
             if (state is PlayingState)
               _buildPlayerControls(context, state as PlayingState)
@@ -167,14 +180,14 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
         final maxDuration = duration.inMilliseconds > 0
             ? duration.inMilliseconds.toDouble()
             : (position.inMilliseconds > 0
-                  ? position.inMilliseconds * 2.0
-                  : 100.0);
+            ? position.inMilliseconds * 2.0
+            : 100.0);
 
         final currentValue = _isDragging && _dragValue != null
             ? _dragValue!.clamp(0.0, maxDuration)
             : (maxDuration > 0
-                  ? position.inMilliseconds.toDouble().clamp(0.0, maxDuration)
-                  : 0.0);
+            ? position.inMilliseconds.toDouble().clamp(0.0, maxDuration)
+            : 0.0);
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
@@ -185,7 +198,7 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                   activeTrackColor: Colors.white,
                   inactiveTrackColor: Colors.white38,
                   thumbColor: Colors.white,
-                  overlayColor: Colors.white.withValues(alpha: 0.2),
+                  overlayColor: Colors.white.withOpacity(0.2),
                   thumbShape: RoundSliderThumbShape(enabledThumbRadius: 8),
                 ),
                 child: Slider(
@@ -234,11 +247,11 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                     child: CircularProgressIndicator(
                       value: duration.inMilliseconds > 0
                           ? (position.inMilliseconds / duration.inMilliseconds)
-                                .clamp(0.0, 1.0)
+                          .clamp(0.0, 1.0)
                           : 0.0,
                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       strokeWidth: 3.0,
-                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      backgroundColor: Colors.white.withOpacity(0.2),
                     ),
                   ),
                   Row(
@@ -258,7 +271,7 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                       Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.2),
+                          color: Colors.white.withOpacity(0.2),
                         ),
                         child: IconButton(
                           onPressed: () {

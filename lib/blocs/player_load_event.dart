@@ -48,3 +48,7 @@ class SetPlaybackRateEvent extends PlayerEvent {
   @override
   List<Object> get props => [rate];
 }
+
+class LoadAllAudioItemsEvent extends PlayerEvent {
+  const LoadAllAudioItemsEvent();
+}

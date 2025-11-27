@@ -8,13 +8,15 @@ import 'package:proyectou3/blocs/player_load_states.dart';
 import 'package:proyectou3/blocs/player_state.dart';
 
 import '../models/audio_item.dart';
+import '../service/audio_canciones.dart';
 
 class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
   final AudioPlayer audioPlayer;
   final List<AudioItem> canciones;
+  final AudioCanciones listaCanciones;
   StreamSubscription? position,duration,estado;
 
-  PlayerBloc({required this.audioPlayer, required this.canciones})
+  PlayerBloc({required this.audioPlayer, required this.canciones, required this.listaCanciones})
     : super(InitialState()) {
     on<PlayerLoadEvent>(cargando);
     on<PlayEvent>(reproduciendo);
@@ -27,9 +29,30 @@ class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
     on<SetPlaybackRateEvent>(_setPlaybackRate);
     on<UpdatePositionEvent>(_updatePosition);
     on<UpdateDurationEvent>(_updateDuration);
+    on<LoadAllAudioItemsEvent>(_loadAllAudioItems);
     setUp();
   }
-  
+
+  FutureOr<void> _loadAllAudioItems(LoadAllAudioItemsEvent event, Emitter<PlayState> emit) async {
+    try {
+      emit(LoadingState());
+
+      final List<AudioItem> loadedItems = await listaCanciones.loadInitialAudioItems();
+
+      if (loadedItems.isNotEmpty) {
+        canciones.clear();
+        canciones.addAll(loadedItems);
+
+        add(PlayerLoadEvent(0));
+      } else {
+        emit(ErrorState("No se encontraron canciones en la base de datos."));
+      }
+
+    } catch (e) {
+      emit(ErrorState("Error al cargar las canciones desde la base de datos."));
+      debugPrint(e.toString());
+    }
+  }
   FutureOr<void> _updatePosition(UpdatePositionEvent event, Emitter<PlayState> emit) {
     if (state is PlayingState) {
       final estadoActual = state as PlayingState;

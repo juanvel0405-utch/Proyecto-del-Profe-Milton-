@@ -44,7 +44,12 @@ dependencies:
   equatable: ^2.0.7
   #menú animado
   flutter_slider_drawer: ^3.0.2
-
+  #Agregadas para SQLITE
+  sqflite: ^2.4.2
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  sqflite_common_ffi: ^2.4.0
+  window_size: ^0.1.0
   #Agregado por karlo 11/11/25
   rename_app: ^1.6.5
 dev_dependencies:

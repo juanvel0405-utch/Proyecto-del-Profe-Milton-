@@ -8,6 +8,7 @@ import '../blocs/player_load_states.dart';
 import '../blocs/player_state.dart';
 import '../blocs/playerbloc.dart';
 import '../models/audio_item.dart';
+import '../service/audio_canciones.dart';
 import 'audio_settings_sheet.dart';
 import 'menu_drawer.dart';
 
@@ -25,75 +26,12 @@ class _PlayerState extends State<Player> {
   PageController? pageController;
   int _lastIndex = 0;
   final GlobalKey<SliderDrawerState> sliderDrawerKey = GlobalKey<SliderDrawerState>();
-  final List<AudioItem> canciones = [
-    AudioItem(
-      "allthat.mp3",
-      "All that",
-      "Mayelo",
-      "assets/allthat_colored.jpg",
-    ),
-    AudioItem("love.mp3",
-        "Love",
-        "Diego",
-        "assets/love_colored.jpg"),
-    AudioItem(
-      "thejazzpiano.mp3",
-      "Jazz Piano",
-      "Jazira",
-      "assets/thejazzpiano_colored.jpg",
-    ),
-    AudioItem(
-      "CompaBladi.mp3",
-      "Compa Bladi",
-      "Natanael Cano",
-      "assets/compabladi.jpeg",
-    ),
-    AudioItem(
-      "Dijeron.mp3",
-      "No la iba a lograr",
-      "Chino Pacas",
-      "assets/dijieron.jpg",
-    ),
-    AudioItem(
-      "ElGordoTraeElMando.mp3",
-      "El gordo trae el mando",
-      "Chino Pacas",
-      "assets/elgordotraeelmando.jpeg",
-    ),
-    AudioItem(
-      "LosLujosDelR.mp3",
-      "Los lujos del R",
-      "Arturo Olivas",
-      "assets/loslujosdelr.jpg",
-    ),
-    AudioItem(
-      "MiGustoMiDinero.mp3",
-      "Mi gusto mi dinero",
-      "Nivel Codiciado",
-      "assets/migustomidinero.jpg",
-    ),
-    AudioItem(
-      "Militar.mp3",
-      "Militar",
-      "El de las R's",
-      "assets/militar.jpeg",
-    ),
-    AudioItem(
-      "NothingElseMatters.mp3",
-      "Nothing Else Matters",
-      "Metallica",
-      "assets/nothingelsematters.jpg",
-    ),
-    AudioItem(
-      "ThePrice.mp3",
-      "The Price",
-      "Leprous",
-      "assets/theprice.jpg",
-    ),
-  ];
+  final List<AudioItem> canciones = [];
+  final AudioCanciones listaCanciones = AudioCanciones();
   late final PlayerBloc bloc = PlayerBloc(
     audioPlayer: widget.audioPlayer,
     canciones: canciones,
+    listaCanciones: listaCanciones
   );
 
   @override
@@ -102,7 +40,7 @@ class _PlayerState extends State<Player> {
     super.initState();
     wormColor = Color(0xffda1cd2);
     pageController = PageController(viewportFraction: .8, initialPage: 0);
-    bloc.add(PlayerLoadEvent(0));
+    bloc.add(const LoadAllAudioItemsEvent());
   }
 
   @override
@@ -173,11 +111,12 @@ class _PlayerState extends State<Player> {
             body: SafeArea(
               child: Column(
                 children: <Widget>[
-                  Swiper(
+                  Expanded(child: Swiper(
                     pageController: pageController!,
                     audioList: canciones,
                     color: wormColor!,
                     bloc: bloc,
+                  ),
                   ),
                 ],
               ),
