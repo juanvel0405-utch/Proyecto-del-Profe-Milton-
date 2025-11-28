@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite_common_ffi/windows/sqflite_ffi_setup.dart';
-
 import '../models/audio_item.dart';
 
 class DatabaseHelper {
@@ -67,7 +65,7 @@ class DatabaseHelper {
         await txn.insert(
           'audioitem',
           item.toMap(),
-          conflictAlgorithm: ConflictAlgorithm.ignore, // Ignora si ya existe
+          conflictAlgorithm: ConflictAlgorithm.ignore,
         );
       }
     });

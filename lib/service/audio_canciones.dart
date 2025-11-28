@@ -71,7 +71,6 @@ class AudioCanciones {
     ),
   ];
   Future<List<AudioItem>> loadInitialAudioItems() async {
-    // Checar si tiene canciones la tabla
     final count = await dbHelper.getCount();
 
     if (count == 0) {

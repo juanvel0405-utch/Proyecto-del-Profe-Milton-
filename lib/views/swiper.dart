@@ -5,36 +5,53 @@ import '../blocs/player_load_event.dart';
 import '../blocs/player_load_states.dart';
 import '../blocs/player_state.dart';
 import '../blocs/playerbloc.dart';
+import 'package:proyectou3/blocs/player_event.dart';
 import '../models/audio_item.dart';
 
-class Swiper extends StatelessWidget {
+class Swiper extends StatefulWidget {
   final PageController pageController;
   final List<AudioItem> audioList;
   final Color color;
   final PlayerBloc bloc;
 
   const Swiper({
-    Key? key,
+    super.key,
     required this.pageController,
     required this.audioList,
     required this.color,
     required this.bloc,
-  }) : super(key: key);
+  });
+
+  @override
+  State<Swiper> createState() => _SwiperState();
+}
+
+class _SwiperState extends State<Swiper> {
+  bool isUserSwiping = false;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PlayerBloc, PlayState>(
+    return BlocConsumer<PlayerBloc, PlayState>(
+      listener: (context, state) {
+        if (state is PlayingState) {
+          final int targetIndex = state.currentIndex;
+
+          if (!isUserSwiping && widget.pageController.hasClients && widget.pageController.page != targetIndex.toDouble()) {
+            widget.pageController.jumpToPage(targetIndex);
+          }
+        }
+      },
       builder: (context, state) {
-        if (audioList.isEmpty) {
+        if (widget.audioList.isEmpty) {
           if (state is LoadingState) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * .50,
-              child: Center(child: CircularProgressIndicator(color: Colors.white)),
+              child: const Center(child: CircularProgressIndicator(color: Colors.white)),
             );
           }
           return SizedBox(
             height: MediaQuery.of(context).size.height * .50,
-            child: Center(child: CircularProgressIndicator(color: Colors.white)),
+            child: const Center(child: CircularProgressIndicator(color: Colors.white)),
           );
         }
 
@@ -48,33 +65,48 @@ class Swiper extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               height: MediaQuery.of(context).size.height * .20,
-              child: PageView.builder(
-                controller: pageController,
-                itemCount: audioList.length,
-                pageSnapping: true,
-                onPageChanged: (indice) {
-                  final actual = bloc.state;
-                  if (actual is PlayingState && indice != actual.currentIndex) {
-                    bloc.add(PlayerLoadEvent(indice));
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (ScrollNotification notification) {
+                  if (notification is ScrollStartNotification) {
+                    setState(() {
+                      isUserSwiping = true;
+                    });
                   }
+                  else if (notification is ScrollEndNotification) {
+                    setState(() {
+                      isUserSwiping = false;
+                    });
+                  }
+                  return false;
                 },
-                itemBuilder: (contex, index) => AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
-                  margin: EdgeInsets.symmetric(horizontal: 10),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(50),
-                    child: Image.asset(
-                      audioList[index].imagePath,
-                      fit: BoxFit.cover,
+                child: PageView.builder(
+                  controller: widget.pageController,
+                  itemCount: widget.audioList.length,
+                  pageSnapping: true,
+                  onPageChanged: (indice) {
+                    final actual = widget.bloc.state;
+                    if (actual is PlayingState && indice != actual.currentIndex) {
+                      widget.bloc.add(PlayerLoadEvent(indice));
+                    }
+                  },
+                  itemBuilder: (contex, index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(50),
+                      child: Image.asset(
+                        widget.audioList[index].imagePath,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
             SmoothPageIndicator(
-              controller: pageController,
-              count: audioList.length,
+              controller: widget.pageController,
+              count: widget.audioList.length,
               axisDirection: Axis.horizontal,
               effect: SlideEffect(
                 spacing: 8.0,
@@ -84,16 +116,16 @@ class Swiper extends StatelessWidget {
                 paintStyle: PaintingStyle.stroke,
                 strokeWidth: 1.5,
                 dotColor: Colors.grey,
-                activeDotColor: color,
+                activeDotColor: widget.color,
               ),
             ),
-            SizedBox(height: 30),
-            _buildSongInfo(audioList[displayIndex]),
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
+            _buildSongInfo(widget.audioList[displayIndex]),
+            const SizedBox(height: 30),
             if (state is PlayingState)
               _buildPlayerControls(context, state as PlayingState)
             else
-              SizedBox.shrink(),
+              const SizedBox.shrink(),
           ],
         );
       },
@@ -105,35 +137,34 @@ class Swiper extends StatelessWidget {
       children: [
         Text(
           audioItem.title,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
           audioItem.artist,
-          style: TextStyle(fontSize: 15, color: Colors.white70),
+          style: const TextStyle(fontSize: 15, color: Colors.white70),
         ),
       ],
     );
   }
 
   Widget _buildPlayerControls(BuildContext context, PlayingState state) {
-    return _PlayerControlsWidget(state: state, bloc: bloc);
+    return _PlayerControlsWidget(state: state, bloc: widget.bloc);
   }
 }
-
 class _PlayerControlsWidget extends StatefulWidget {
   final PlayingState state;
   final PlayerBloc bloc;
 
   const _PlayerControlsWidget({
-    Key? key,
+    super.key,
     required this.state,
     required this.bloc,
-  }) : super(key: key);
+  });
 
   @override
   _PlayerControlsWidgetState createState() => _PlayerControlsWidgetState();
@@ -160,7 +191,7 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
       bloc: widget.bloc,
       builder: (context, state) {
         if (state is! PlayingState) {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
 
         final duration = state.duration;
@@ -190,7 +221,7 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
             : 0.0);
 
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
               SliderTheme(
@@ -199,7 +230,7 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                   inactiveTrackColor: Colors.white38,
                   thumbColor: Colors.white,
                   overlayColor: Colors.white.withOpacity(0.2),
-                  thumbShape: RoundSliderThumbShape(enabledThumbRadius: 8),
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
                 ),
                 child: Slider(
                   value: currentValue.clamp(0.0, maxDuration),
@@ -222,22 +253,22 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       formatDuration(position),
-                      style: TextStyle(color: Colors.white, fontSize: 12),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                     Text(
                       formatDuration(duration),
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 40),
+              const SizedBox(height: 40),
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -249,7 +280,7 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                           ? (position.inMilliseconds / duration.inMilliseconds)
                           .clamp(0.0, 1.0)
                           : 0.0,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                       strokeWidth: 3.0,
                       backgroundColor: Colors.white.withOpacity(0.2),
                     ),
@@ -261,13 +292,13 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                         onPressed: () {
                           widget.bloc.add(PrevEvent());
                         },
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.skip_previous,
                           color: Colors.white,
                           size: 32,
                         ),
                       ),
-                      SizedBox(width: 20),
+                      const SizedBox(width: 20),
                       Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
@@ -282,15 +313,15 @@ class _PlayerControlsWidgetState extends State<_PlayerControlsWidget> {
                             color: Colors.white,
                             size: 40,
                           ),
-                          padding: EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(12),
                         ),
                       ),
-                      SizedBox(width: 20),
+                      const SizedBox(width: 20),
                       IconButton(
                         onPressed: () {
                           widget.bloc.add(NextEvent());
                         },
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.skip_next,
                           color: Colors.white,
                           size: 32,

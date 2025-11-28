@@ -63,7 +63,6 @@ class AudioSettingsSheet extends StatelessWidget {
                   ),
                   Text('Configuración de Audio', style: titleStyle),
                   const SizedBox(height: 12),
-                  // Volumen
                   Row(
                     children: [
                       Icon(Icons.volume_down, color: Colors.white70),
@@ -90,7 +89,7 @@ class AudioSettingsSheet extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text('Volumen: ${(volume * 100).toInt()}%', style: labelStyle),
                   const SizedBox(height: 16),
-                  // Velocidad
+
                   Text('Velocidad de Reproducción', style: titleStyle.copyWith(fontSize: 16)),
                   const SizedBox(height: 10),
                   Wrap(
@@ -136,7 +135,7 @@ class AudioSettingsSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  // Información del audio
+
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(

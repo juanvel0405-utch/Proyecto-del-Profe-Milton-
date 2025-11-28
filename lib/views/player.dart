@@ -73,8 +73,10 @@ class _PlayerState extends State<Player> {
           }
         },
         child: SliderDrawer(
+
           key: sliderDrawerKey,
           sliderOpenSize: 260,
+          isDraggable: true,
           appBar: SliderAppBar(
             config: SliderAppBarConfig(
               backgroundColor: const Color(0xff3966da),

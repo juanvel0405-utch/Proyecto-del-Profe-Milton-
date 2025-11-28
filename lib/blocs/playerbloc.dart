@@ -116,20 +116,17 @@ class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
       await audioPlayer.stop();
       await audioPlayer.setSourceAsset(canciones[event.index].assetPath);
       
-      // Esperar un momento para que el audio se cargue completamente
+
       await Future.delayed(Duration(milliseconds: 100));
       
-      // Obtener la duración después de que el archivo se haya cargado
       Duration? duration = await audioPlayer.getDuration();
       if (duration == null || duration.inMilliseconds == 0) {
-        // Si no se obtiene la duración, esperar un poco más y reintentar
         await Future.delayed(Duration(milliseconds: 200));
         duration = await audioPlayer.getDuration() ?? Duration.zero;
       }
       
       await audioPlayer.resume();
       
-      // Obtener la posición actual
       final position = await audioPlayer.getCurrentPosition() ?? Duration.zero;
       
       emit(
@@ -213,7 +210,6 @@ class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
       try {
         await audioPlayer.seek(event.position);
         final PlayingState estadoActual = state as PlayingState;
-        // Crear un nuevo estado para forzar la actualización
         emit(PlayingState(
           currentIndex: estadoActual.currentIndex,
           duration: estadoActual.duration,
@@ -233,7 +229,6 @@ class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
     position = audioPlayer.onPositionChanged.listen((newPosition) {
       final currentState = state;
       if (currentState is PlayingState) {
-        // Usar eventos para actualizar la posición de forma segura
         add(UpdatePositionEvent(newPosition));
       }
     });
@@ -241,7 +236,6 @@ class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
       final currentState = state;
       if (currentState is PlayingState && newDuration.inMilliseconds > 0) {
         final estadoActual = currentState as PlayingState;
-        // Solo actualizar si la duración es válida y diferente
         if (estadoActual.duration.inMilliseconds != newDuration.inMilliseconds) {
           add(UpdateDurationEvent(newDuration));
         }
@@ -269,7 +263,6 @@ class PlayerBloc extends Bloc<PlayerEvent, PlayState> {
             playbackRate: estadoActual.playbackRate,
           ));
         } else if (playerState == PlayerState.completed) {
-          // Cuando termina la canción, pasar a la siguiente
           final siguienteIndice = (estadoActual.currentIndex + 1) % canciones.length;
           add(PlayerLoadEvent(siguienteIndice));
         }
